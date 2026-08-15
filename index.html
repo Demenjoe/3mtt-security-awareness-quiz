@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3MTT NextGen - Security Awareness Quiz</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white p-8 rounded-xl shadow-md max-w-2xl w-full">
+        <!-- Header -->
+        <div class="border-b pb-4 mb-6">
+            <h1 class="text-2xl font-bold text-blue-900">3MTT NextGen Cybersecurity Quiz</h1>
+            <p class="text-gray-600 text-sm mt-1">Test your defensive knowledge against real-world digital threats.</p>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-box">
+            <div class="flex justify-between items-center mb-4">
+                <span id="progress" class="text-sm font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">Question 1 of 4</span>
+            </div>
+            
+            <h2 id="question-text" class="text-lg font-medium text-gray-800 mb-6">Loading Question...</h2>
+            
+            <div id="options-container" class="space-y-3">
+                <!-- Options will be injected here dynamically -->
+            </div>
+
+            <button id="next-btn" class="mt-6 w-full bg-blue-600 text-white font-medium py-3 rounded-lg hover:bg-blue-700 transition hidden">
+                Next Question
+            </button>
+        </div>
+
+        <!-- Result Container -->
+        <div id="result-box" class="hidden text-center py-6">
+            <div class="text-6xl mb-4">🛡️</div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Quiz Completed!</h2>
+            <p class="text-gray-600 mb-4">Your safety score and evaluation metrics are ready below:</p>
+            <div class="text-4xl font-extrabold text-blue-600 mb-6"><span id="score-display">0</span> / 4</div>
+            <p id="feedback-text" class="text-gray-700 font-medium px-4 mb-6"></p>
+            <button onclick="location.reload()" class="bg-gray-800 text-white px-6 py-2.5 rounded-lg hover:bg-gray-900 transition">
+                Retake Assessment
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "You receive an urgent email from your bank asking you to click a link and verify your password immediately. What should you do?",
+                options: [
+                    "Click the link immediately to ensure your account is not blocked.",
+                    "Ignore the email and report it as a suspected phishing attempt.",
+                    "Reply to the email requesting verification of their identity.",
+                    "Click the link but use a fake password first to test it."
+                ],
+                correct: 1,
+                tip: "Banks will never request password verification via direct email links. This is a classic phishing mechanism."
+            },
+            {
+                question: "Which of the following practices creates the strongest passphrase for personal accounts?",
+                options: [
+                    "Using your birth year combined with your pet's name.",
+                    "Reusing your corporate password across personal emails.",
+                    "Combining four random, unrelated words with numbers and characters.",
+                    "Using a sequence of consecutive numbers like '12345678'."
+                ],
+                correct: 2,
+                tip: "Length and randomness are key. A mix of random words offers high complexity against brute-force attacks."
+            },
+            {
+                question: "When connecting to a public Wi-Fi network at a coffee shop or airport, what is the safest approach?",
+                options: [
+                    "Conduct financial transactions quickly before hackers notice.",
+                    "Assume the network is safe if it requires a browser checkbox login.",
+                    "Avoid accessing sensitive accounts and use a Virtual Private Network (VPN).",
+                    "Turn off your device's built-in firewall."
+                ],
+                correct: 2,
+                tip: "Public Wi-Fi networks can be intercepted easily via man-in-the-middle attacks. Always secure your data with a VPN."
+            },
+            {
+                question: "What is the most secure method for managing multiple complex credentials across accounts?",
+                options: [
+                    "Writing them down in a physical notebook kept on your desk.",
+                    "Saving them in a plain text file on your desktop titled 'passwords.txt'.",
+                    "Utilizing a dedicated, encrypted password manager application.",
+                    "Using the exact same password for every single account."
+                ],
+                correct: 3,
+                tip: "Password managers securely encrypt your credentials and reduce the risk of cross-account breaches."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionTxt = document.getElementById("question-text");
+        const optionsCont = document.getElementById("options-container");
+        const progressTxt = document.getElementById("progress");
+        const nextBtn = document.getElementById("next-btn");
+        const quizBox = document.getElementById("quiz-box");
+        const resultBox = document.getElementById("result-box");
+        const scoreDisp = document.getElementById("score-display");
+        const feedbackTxt = document.getElementById("feedback-text");
+
+        function loadQuestion() {
+            resetState();
+            let currentQuiz = quizData[currentQuestionIndex];
+            progressTxt.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            questionTxt.innerText = currentQuiz.question;
+
+            currentQuiz.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.innerText = option;
+                button.classList.add("w-full", "text-left", "p-4", "border-2", "border-gray-200", "rounded-lg", "hover:bg-gray-50", "transition", "focus:outline-none");
+                button.addEventListener("click", () => selectOption(button, index));
+                optionsCont.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.classList.add("hidden");
+            while (optionsCont.firstChild) {
+                optionsCont.removeChild(optionsCont.firstChild);
+            }
+        }
+
+        function selectOption(selectedBtn, index) {
+            let correctIndex = quizData[currentQuestionIndex].correct;
+            let allButtons = optionsCont.getElementsByTagName("button");
+
+            for (let btn of allButtons) {
+                btn.disabled = true;
+                btn.classList.remove("hover:bg-gray-50");
+            }
+
+            if (index === correctIndex) {
+                selectedBtn.classList.add("bg-green-100", "border-green-500", "text-green-800");
+                score++;
+            } else {
+                selectedBtn.classList.add("bg-red-100", "border-red-500", "text-red-800");
+                allButtons[correctIndex].classList.add("bg-green-100", "border-green-500", "text-green-800");
+            }
+
+            nextBtn.classList.remove("hidden");
+        }
+
+        nextBtn.addEventListener("click", () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            quizBox.classList.add("hidden");
+            resultBox.classList.remove("hidden");
+            scoreDisp.innerText = score;
+
+            if (score === 4) {
+                feedbackTxt.innerText = "Excellent! You have a strong baseline of cybersecurity practices. Keep defending your data.";
+                feedbackTxt.classList.add("text-green-700");
+            } else if (score >= 2) {
+                feedbackTxt.innerText = "Good effort. Review the flagged tips to improve your defense against daily digital engineering.";
+                feedbackTxt.classList.add("text-yellow-700");
+            } else {
+                feedbackTxt.innerText = "Alert: High risk exposure. We strongly recommend completing additional foundational cybersecurity training modules.";
+                feedbackTxt.classList.add("text-red-700");
+            }
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
